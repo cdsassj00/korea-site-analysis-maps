@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한국 사이트 분석 8대 지도 허브 (Korea Site-Analysis Maps)</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- SunCalc -->
+  <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">KR</div>
+        <div>
+          <h1>한국 사이트 분석 지도</h1>
+          <p>8 Site-Analysis Tools · Korea Edition</p>
+        </div>
+      </div>
+
+      <div class="nav-section-label">지도 분석 도구 (8종)</div>
+      <nav class="nav-list" id="navList">
+        <button class="nav-item active" data-tool="suncalc">
+          <span class="nav-icon">☀️</span>
+          <span class="nav-meta">
+            <strong>1. SunCalc</strong>
+            <small>태양 궤적 · 일출/일몰</small>
+          </span>
+          <span class="pill ok">무료</span>
+        </button>
+
+        <button class="nav-item" data-tool="shademap">
+          <span class="nav-icon">🏙️</span>
+          <span class="nav-meta">
+            <strong>2. ShadeMap</strong>
+            <small>건물·지형 실시간 그림자</small>
+          </span>
+          <span class="pill key">키선택</span>
+        </button>
+
+        <button class="nav-item" data-tool="osm">
+          <span class="nav-icon">🗺️</span>
+          <span class="nav-meta">
+            <strong>3. OpenStreetMap</strong>
+            <small>도로망 · 도시 컨텍스트</small>
+          </span>
+          <span class="pill ok">무료</span>
+        </button>
+
+        <button class="nav-item" data-tool="ventusky">
+          <span class="nav-icon">🌬️</span>
+          <span class="nav-meta">
+            <strong>4. Ventusky</strong>
+            <small>바람 · 기상 실시간</small>
+          </span>
+          <span class="pill ok">임베드</span>
+        </button>
+
+        <button class="nav-item" data-tool="coastal">
+          <span class="nav-icon">🌊</span>
+          <span class="nav-meta">
+            <strong>5. Coastal Flood</strong>
+            <small>해수면 상승 · 연안 침수</small>
+          </span>
+          <span class="pill ok">DEM</span>
+        </button>
+
+        <button class="nav-item" data-tool="cadmapper">
+          <span class="nav-icon">📐</span>
+          <span class="nav-meta">
+            <strong>6. CadMapper</strong>
+            <small>3D 건물 · DXF/SVG 추출</small>
+          </span>
+          <span class="pill ok">OSM</span>
+        </button>
+
+        <button class="nav-item" data-tool="streetmix">
+          <span class="nav-icon">🛣️</span>
+          <span class="nav-meta">
+            <strong>7. Streetmix</strong>
+            <small>한국 도로 단면 설계</small>
+          </span>
+          <span class="pill ok">에디터</span>
+        </button>
+
+        <button class="nav-item" data-tool="aino">
+          <span class="nav-icon">🤖</span>
+          <span class="nav-meta">
+            <strong>8. Aino AI</strong>
+            <small>AI 입지·반경 종합 분석</small>
+          </span>
+          <span class="pill ok">실시간</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-secondary full-width" id="openApiStatusBtn">
+          🔑 API 키 현황 및 설정
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-stage">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-title">
+          <h2 id="toolTitle">1. SunCalc — 한국 태양 궤적 및 일조 분석</h2>
+          <span class="source-badge" id="toolSource">suncalc.org</span>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="city-presets" id="cityPresets">
+            <span class="preset-label">한국 거점:</span>
+            <button class="chip active" data-lat="37.5759" data-lng="126.9768" data-name="서울 광화문">서울</button>
+            <button class="chip" data-lat="35.1587" data-lng="129.1604" data-name="부산 해운대">부산</button>
+            <button class="chip" data-lat="37.3925" data-lng="126.6398" data-name="인천 송도">인천</button>
+            <button class="chip" data-lat="36.4800" data-lng="127.2890" data-name="세종 정부청사">세종</button>
+            <button class="chip" data-lat="35.8714" data-lng="128.6014" data-name="대구 동성로">대구</button>
+            <button class="chip" data-lat="33.4996" data-lng="126.5312" data-name="제주 시청">제주</button>
+          </div>
+          <a id="externalSiteLink" href="https://www.suncalc.org/#/37.5759,126.9768,15/2026.06.21/12:00/1/3" target="_blank" rel="noopener" class="btn-outline">
+            원본 사이트 ↗
+          </a>
+        </div>
+      </header>
+
+      <!-- Dynamic Content Panels -->
+      <div class="stage-body">
+        <!-- 1. SunCalc Panel -->
+        <section class="tool-panel active" id="panel-suncalc">
+          <div class="map-layout">
+            <div class="control-drawer">
+              <h3>☀️ 태양 궤적 컨트롤</h3>
+              <p class="hint">지도를 클릭하면 해당 한국 위치의 태양 방위·고도·그림자 비율을 즉시 계산합니다.</p>
+
+              <div class="field">
+                <label>분석 날짜</label>
+                <input type="date" id="sunDate" />
+              </div>
+
+              <div class="field">
+                <label>시각 (KST) <span class="mono" id="sunTimeLabel">12:00</span></label>
+                <input type="range" id="sunTimeSlider" min="0" max="1439" value="720" />
+                <div class="inline-btns">
+                  <button class="btn-sm" id="sunPlayBtn">▶ 하루 재생</button>
+                  <button class="btn-sm" id="sunSummerBtn">하지(6/21)</button>
+                  <button class="btn-sm" id="sunWinterBtn">동지(12/21)</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>기준 건물 높이 (m) <span class="mono" id="sunHeightLabel">20m</span></label>
+                <input type="range" id="sunHeightSlider" min="3" max="150" value="20" />
+              </div>
+
+              <div class="metrics-grid" id="sunMetrics">
+                <div class="metric-card"><span>일출</span><strong id="mSunrise">--:--</strong></div>
+                <div class="metric-card"><span>남중</span><strong id="mNoon">--:--</strong></div>
+                <div class="metric-card"><span>일몰</span><strong id="mSunset">--:--</strong></div>
+                <div class="metric-card"><span>태양 고도</span><strong id="mAlt">--°</strong></div>
+                <div class="metric-card"><span>방위각</span><strong id="mAz">--°</strong></div>
+                <div class="metric-card"><span>그림자 길이</span><strong id="mShadow">--m</strong></div>
+              </div>
+
+              <div class="legend-box">
+                <div><i class="dot" style="background:#f59e0b"></i> 일출 방향</div>
+                <div><i class="dot" style="background:#facc15"></i> 현재 태양 광선</div>
+                <div><i class="dot" style="background:#ef4444"></i> 일몰 방향</div>
+                <div><i class="dot" style="background:#1e293b"></i> 예상 그림자 방향</div>
+              </div>
+            </div>
+            <div class="map-wrap">
+              <div id="map-suncalc" class="map-canvas"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. ShadeMap Panel -->
+        <section class="tool-panel" id="panel-shademap">
+          <div class="map-layout">
+            <div class="control-drawer">
+              <h3>🏙️ 실시간 건물·지형 그림자</h3>
+              <p class="hint">OSM 실제 건물 높이 + AWS 지형 고도(DEM) + 태양 고도각으로 그림자를 투영합니다.</p>
+
+              <div class="field">
+                <label>날짜</label>
+                <input type="date" id="shadeDate" />
+              </div>
+
+              <div class="field">
+                <label>시각 (KST) <span class="mono" id="shadeTimeLabel">15:30</span></label>
+                <input type="range" id="shadeTimeSlider" min="300" max="1260" value="930" />
+                <div class="inline-btns">
+                  <button class="btn-sm" id="shadePlayBtn">▶ 그림자 이동</button>
+                  <button class="btn-sm" id="shadeFetchBtn">🔄 현재 영역 건물 불러오기</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>표시 레이어</label>
+                <label class="checkbox-row"><input type="checkbox" id="shadeBuildingsChk" checked /> OSM 3D 건물 그림자</label>
+                <label class="checkbox-row"><input type="checkbox" id="shadeTerrainChk" checked /> 지형 음영 (AWS DEM)</label>
+              </div>
+
+              <div class="status-box" id="shadeStatus">현재 영역의 건물 데이터를 불러올 준비가 되었습니다.</div>
+
+              <div class="api-note">
+                <strong>ShadeMap 공식 API 키 (선택)</strong>
+                <p>shademap.app 공식 키를 보유한 경우 설정 창에 입력하면 공식 엔진과 연동할 수 있습니다. 키 없이도 내장 그림자 엔진이 즉시 동작합니다.</p>
+              </div>
+            </div>
+            <div class="map-wrap">
+              <div id="map-shademap" class="map-canvas"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. OpenStreetMap Panel -->
+        <section class="tool-panel" id="panel-osm">
+          <div class="map-layout">
+            <div class="control-drawer">
+              <h3>🗺️ 도로망 & 도시 컨텍스트</h3>
+              <p class="hint">API 키 없이 OpenStreetMap 타일과 Overpass 벡터 데이터를 한국 전역에서 조회합니다.</p>
+
+              <div class="field">
+                <label>배경 지도 스타일</label>
+                <select id="osmBaseSelect">
+                  <option value="osm">OpenStreetMap 표준</option>
+                  <option value="voyager">CartoDB Voyager (깔끔)</option>
+                  <option value="positron">CartoDB Positron (건축 도면용)</option>
+                  <option value="dark">CartoDB Dark Matter</option>
+                  <option value="topo">OpenTopoMap (등고선 지형)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label>실시간 벡터 레이어 추출 (Overpass)</label>
+                <div class="inline-btns">
+                  <button class="btn-primary full-width" id="osmLoadContextBtn">📡 현재 화면 도로·녹지·교통 추출</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>레이어 토글</label>
+                <label class="checkbox-row"><input type="checkbox" id="osmRoadsChk" checked /> 간선·지선 도로망</label>
+                <label class="checkbox-row"><input type="checkbox" id="osmGreenChk" checked /> 공원 · 녹지</label>
+                <label class="checkbox-row"><input type="checkbox" id="osmTransitChk" checked /> 지하철 · 버스정류장</label>
+              </div>
+
+              <div class="metrics-grid">
+                <div class="metric-card"><span>도로 세그먼트</span><strong id="osmRoadCount">0</strong></div>
+                <div class="metric-card"><span>녹지/공원</span><strong id="osmGreenCount">0</strong></div>
+                <div class="metric-card"><span>대중교통</span><strong id="osmTransitCount">0</strong></div>
+              </div>
+
+              <div class="status-box" id="osmStatus">원하는 한국 지역으로 이동 후 '추출' 버튼을 눌러주세요.</div>
+            </div>
+            <div class="map-wrap">
+              <div id="map-osm" class="map-canvas"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Ventusky Panel -->
+        <section class="tool-panel" id="panel-ventusky">
+          <div class="map-layout">
+            <div class="control-drawer">
+              <h3>🌬️ 한국 바람·기상 실시간</h3>
+              <p class="hint">Ventusky 공식 무료 임베드 지도 + Open-Meteo 한국 실시간 기상 데이터를 결합했습니다.</p>
+
+              <div class="field">
+                <label>기상 레이어 선택</label>
+                <div class="layer-grid" id="ventuskyLayers">
+                  <button class="btn-sm active" data-layer="wind-10m">💨 바람 (10m)</button>
+                  <button class="btn-sm" data-layer="temperature-2m">🌡️ 기온 (2m)</button>
+                  <button class="btn-sm" data-layer="rain-3h">🌧️ 강수량</button>
+                  <button class="btn-sm" data-layer="gust">🌪️ 돌풍</button>
+                  <button class="btn-sm" data-layer="clouds-total">☁️ 구름량</button>
+                  <button class="btn-sm" data-layer="pressure">🧭 기압</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>한반도 권역 빠른 이동</label>
+                <div class="inline-btns">
+                  <button class="btn-sm v-region" data-p="36.35;127.85;7">한반도 전체</button>
+                  <button class="btn-sm v-region" data-p="37.55;126.98;9">수도권</button>
+                  <button class="btn-sm v-region" data-p="35.15;129.05;9">부산·남해</button>
+                  <button class="btn-sm v-region" data-p="33.38;126.55;9">제주도</button>
+                </div>
+              </div>
+
+              <div class="weather-live-card" id="liveWeatherCard">
+                <div class="weather-header">
+                  <strong id="wCityName">서울 광화문</strong>
+                  <span class="pill ok">실시간 Open-Meteo</span>
+                </div>
+                <div class="metrics-grid">
+                  <div class="metric-card"><span>기온</span><strong id="wTemp">--°C</strong></div>
+                  <div class="metric-card"><span>풍속</span><strong id="wWind">-- m/s</strong></div>
+                  <div class="metric-card"><span>풍향</span><strong id="wDir">--°</strong></div>
+                  <div class="metric-card"><span>습도</span><strong id="wHum">--%</strong></div>
+                </div>
+              </div>
+            </div>
+            <div class="map-wrap iframe-wrap">
+              <iframe id="ventuskyFrame" title="Ventusky Korea Weather Map" src="https://embed.ventusky.com/?p=36.35;127.85;7&l=wind-10m&w=soft" allowfullscreen></iframe>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Coastal Flood Panel -->
+        <section class="tool-panel" id="panel-coastal">
+          <div class="map-layout">
+            <div class="control-drawer">
+              <h3>🌊 해수면 상승 · 연안 침수 위험</h3>
+              <p class="hint">AWS Terrarium 실제 지형 고도(DEM) 타일을 실시간 해석하여 한국 연안의 침수 위험 구역을 시각화합니다.</p>
+
+              <div class="field">
+                <label>해수면 상승 높이 <span class="mono" id="floodLevelLabel">+2.0 m</span></label>
+                <input type="range" id="floodLevelSlider" min="0.5" max="15" step="0.5" value="2.0" />
+                <div class="inline-btns">
+                  <button class="btn-sm flood-preset" data-m="1.0">2050 (+1m)</button>
+                  <button class="btn-sm flood-preset" data-m="2.5">2100 (+2.5m)</button>
+                  <button class="btn-sm flood-preset" data-m="5.0">태풍 해일 (+5m)</button>
+                  <button class="btn-sm flood-preset" data-m="10.0">극한 (+10m)</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>한국 주요 연안 취약지역</label>
+                <div class="layer-grid">
+                  <button class="btn-sm coastal-spot" data-lat="37.45" data-lng="126.62" data-z="11">인천·송도</button>
+                  <button class="btn-sm coastal-spot" data-lat="35.12" data-lng="128.97" data-z="11">부산 낙동강</button>
+                  <button class="btn-sm coastal-spot" data-lat="34.80" data-lng="126.39" data-z="11">목포·영암</button>
+                  <button class="btn-sm coastal-spot" data-lat="35.95" data-lng="126.62" data-z="11">군산·새만금</button>
+                  <button class="btn-sm coastal-spot" data-lat="37.53" data-lng="126.92" data-z="12">서울 한강변</button>
+                  <button class="btn-sm coastal-spot" data-lat="33.46" data-lng="126.92" data-z="12">제주 성산</button>
+                </div>
+              </div>
+
+              <div class="legend-box">
+                <div><i class="dot" style="background:rgba(220,38,38,0.85)"></i> 고위험 침수 구역 (해수면 이하)</div>
+                <div><i class="dot" style="background:rgba(249,115,22,0.65)"></i> 경계 구역 (+0~1m 여유)</div>
+              </div>
+
+              <div class="status-box" id="coastalStatus">지도를 클릭하면 해당 지점의 추정 해발고도(m)와 침수 여부를 확인합니다.</div>
+            </div>
+            <div class="map-wrap">
+              <div id="map-coastal" class="map-canvas"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. CadMapper Panel -->
+        <section class="tool-panel" id="panel-cadmapper">
+          <div class="map-layout">
+            <div class="control-drawer">
+              <h3>📐 3D 사이트 · CAD(DXF/SVG) 추출</h3>
+              <p class="hint">한국 대지를 선택하면 OSM 건물·도로 데이터를 수집해 3D 아이소메트릭 프리뷰 및 DXF/SVG 파일로 내보냅니다.</p>
+
+              <div class="field">
+                <label>추출 영역 크기 <span class="mono" id="cadSizeLabel">400m × 400m</span></label>
+                <input type="range" id="cadSizeSlider" min="200" max="800" step="100" value="400" />
+              </div>
+
+              <div class="field">
+                <button class="btn-primary full-width" id="cadFetchBtn">🏗️ 선택 영역 3D 사이트 생성</button>
+              </div>
+
+              <div class="cad-preview-box">
+                <div class="cad-preview-header">
+                  <span>3D 아이소메트릭 프리뷰</span>
+                  <span class="mono" id="cadStats">건물 0 · 도로 0</span>
+                </div>
+                <canvas id="cadPreviewCanvas" width="320" height="240"></canvas>
+              </div>
+
+              <div class="inline-btns">
+                <button class="btn-sm" id="cadDownloadDxf" disabled>⬇ DXF (CAD)</button>
+                <button class="btn-sm" id="cadDownloadSvg" disabled>⬇ SVG 벡터</button>
+                <button class="btn-sm" id="cadDownloadGeo" disabled>⬇ GeoJSON</button>
+              </div>
+
+              <div class="status-box" id="cadStatus">지도를 클릭해 중심점을 정한 뒤 '3D 사이트 생성'을 눌러주세요.</div>
+            </div>
+            <div class="map-wrap">
+              <div id="map-cadmapper" class="map-canvas"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Streetmix Panel -->
+        <section class="tool-panel" id="panel-streetmix">
+          <div class="streetmix-layout">
+            <div class="streetmix-toolbar">
+              <div class="streetmix-presets">
+                <strong>한국 도로 프리셋:</strong>
+                <button class="btn-sm sm-preset active" data-preset="sejong">서울 세종대로 (광화문)</button>
+                <button class="btn-sm sm-preset" data-preset="teheran">강남 테헤란로</button>
+                <button class="btn-sm sm-preset" data-preset="yonsei">신촌 연세로 (대중교통전용)</button>
+                <button class="btn-sm sm-preset" data-preset="local">주거지 생활도로</button>
+              </div>
+              <div class="streetmix-summary">
+                <span>총 도로폭: <strong class="mono" id="smTotalWidth">0.0 m</strong></span>
+                <span>추정 수송량: <strong class="mono" id="smCapacity">0 명/시</strong></span>
+                <button class="btn-primary" id="smExportSvgBtn">⬇ 단면도 SVG 저장</button>
+              </div>
+            </div>
+
+            <div class="streetmix-canvas-wrap">
+              <svg id="streetmixSvg" viewBox="0 0 1100 420" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+
+            <div class="streetmix-editor">
+              <div class="sm-palette">
+                <h4>➕ 도로 구성요소 추가 (클릭)</h4>
+                <div class="palette-chips" id="smPalette"></div>
+              </div>
+              <div class="sm-segments">
+                <h4>📏 현재 단면 구성 (폭 조절 · 순서 이동 · 삭제)</h4>
+                <div class="segment-list" id="smSegmentList"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Aino AI Site Analysis Panel -->
+        <section class="tool-panel" id="panel-aino">
+          <div class="map-layout">
+            <div class="control-drawer">
+              <h3>🤖 한국 AI 입지 종합 분석</h3>
+              <p class="hint">지도에서 분석할 대지를 클릭하면 반경 내 교통·녹지·편의시설·건물 밀도를 실시간 스캔해 입지 점수를 산출합니다.</p>
+
+              <div class="field">
+                <label>분석 반경 <span class="mono" id="ainoRadiusLabel">500 m</span></label>
+                <input type="range" id="ainoRadiusSlider" min="250" max="1000" step="50" value="500" />
+              </div>
+
+              <button class="btn-primary full-width" id="ainoAnalyzeBtn">✨ 현재 위치 AI 입지 분석 실행</button>
+
+              <div class="aino-score-card" id="ainoScoreCard">
+                <div class="score-ring">
+                  <span id="ainoTotalScore">--</span>
+                  <small>종합 점수</small>
+                </div>
+                <div class="score-bars" id="ainoBars">
+                  <div class="bar-row"><span>대중교통</span><div class="bar"><i id="barTransit" style="width:0%"></i></div><b id="valTransit">0</b></div>
+                  <div class="bar-row"><span>생활편의</span><div class="bar"><i id="barAmenity" style="width:0%"></i></div><b id="valAmenity">0</b></div>
+                  <div class="bar-row"><span>녹지환경</span><div class="bar"><i id="barGreen" style="width:0%"></i></div><b id="valGreen">0</b></div>
+                  <div class="bar-row"><span>도시밀도</span><div class="bar"><i id="barDensity" style="width:0%"></i></div><b id="valDensity">0</b></div>
+                </div>
+              </div>
+
+              <div class="ai-report-box" id="ainoReport">
+                분석을 실행하면 이곳에 한국 대지 입지 진단 리포트가 생성됩니다.
+              </div>
+            </div>
+            <div class="map-wrap">
+              <div id="map-aino" class="map-canvas"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- API Key Status Modal -->
+  <div class="modal-backdrop hidden" id="apiModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>🔑 8개 지도 사이트별 API 키 제공 현황 및 설정</h3>
+        <button class="btn-sm" id="closeApiModal">닫기 ✕</button>
+      </div>
+      <div class="modal-body">
+        <table class="api-table">
+          <thead>
+            <tr>
+              <th>서비스</th>
+              <th>공식 API 키 여부</th>
+              <th>한국지도 구현 방식</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. SunCalc</strong></td><td><span class="pill ok">키 불필요</span></td><td>공식 오픈소스 <code>suncalc</code> JS 라이브러리 + Leaflet</td></tr>
+            <tr><td><strong>2. ShadeMap</strong></td><td><span class="pill key">선택적 API 키</span></td><td>내장 DEM+OSM 3D 그림자 엔진 (공식 키 입력 시 연동)</td></tr>
+            <tr><td><strong>3. OpenStreetMap</strong></td><td><span class="pill ok">키 불필요</span></td><td>무료 OSM/Carto/Topo 타일 + Overpass 벡터 API</td></tr>
+            <tr><td><strong>4. Ventusky</strong></td><td><span class="pill ok">공식 무료 임베드</span></td><td>공식 <code>embed.ventusky.com</code> + Open-Meteo 실시간</td></tr>
+            <tr><td><strong>5. Coastal Flood</strong></td><td><span class="pill warn">공개 API 없음</span></td><td>AWS Terrarium DEM 고도 타일 실시간 침수 시뮬레이터</td></tr>
+            <tr><td><strong>6. CadMapper</strong></td><td><span class="pill warn">공개 API 없음</span></td><td>Overpass OSM 건물·도로 추출 + 3D 프리뷰 + DXF/SVG 내보내기</td></tr>
+            <tr><td><strong>7. Streetmix</strong></td><td><span class="pill ok">오픈소스</span></td><td>한국 도로 기준 인터랙티브 가로 단면도 에디터 + SVG 저장</td></tr>
+            <tr><td><strong>8. Aino.world</strong></td><td><span class="pill warn">기업용 문의</span></td><td>Overpass 실시간 POI/교통/녹지 스캔 + AI 입지 점수 엔진</td></tr>
+          </tbody>
+        </table>
+
+        <div class="field" style="margin-top:16px;">
+          <label>ShadeMap 공식 API 키 (선택 사항 — <code>https://shademap.app/about/</code> 발급)</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="shadeApiKeyInput" placeholder="ShadeMap API Key 입력 (비워두면 내장 무료 엔진 사용)" />
+            <button class="btn-primary" id="saveApiKeyBtn">저장</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+  <script src="modules-part2.js"></script>
+</body>
+</html>

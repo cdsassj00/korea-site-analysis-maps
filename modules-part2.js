@@ -13,8 +13,8 @@ const CoastalModule = {
   init() {
     if (this.map) return;
     this.map = L.map('map-coastal').setView([37.45, 126.62], 11);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO | DEM: AWS Terrarium',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap | DEM: AWS Terrarium',
       maxZoom: 15
     }).addTo(this.map);
 
@@ -58,8 +58,7 @@ const CoastalModule = {
 
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        const z = Math.min(coords.z, 14);
-        img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${coords.x}/${coords.y}.png`;
+        img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${coords.z}/${coords.x}/${coords.y}.png`;
         img.onload = () => {
           const tmp = document.createElement('canvas');
           tmp.width = size.x;
@@ -92,7 +91,7 @@ const CoastalModule = {
         return tile;
       }
     });
-    return new FloodGrid({ opacity: 0.82 });
+    return new FloodGrid({ opacity: 0.82, maxNativeZoom: 14, maxZoom: 15 });
   },
 
   async inspectElevation(latlng) {
@@ -134,8 +133,8 @@ const CadMapperModule = {
     if (this.map) return;
     this.center = { lat: window.AppState.city.lat, lng: window.AppState.city.lng };
     this.map = L.map('map-cadmapper').setView([this.center.lat, this.center.lng], 15);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
     }).addTo(this.map);
 
@@ -573,8 +572,8 @@ const AinoModule = {
     if (this.map) return;
     this.center = { lat: window.AppState.city.lat, lng: window.AppState.city.lng };
     this.map = L.map('map-aino').setView([this.center.lat, this.center.lng], 15);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
     }).addTo(this.map);
 

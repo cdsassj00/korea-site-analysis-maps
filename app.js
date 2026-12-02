@@ -25,6 +25,7 @@ const TOOL_META = {
 window.queryOverpass = async function(query) {
   const endpoints = [
     'https://overpass-api.de/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter'
   ];
   let lastErr = null;
@@ -95,8 +96,8 @@ const SunCalcModule = {
   init() {
     if (this.map) return;
     this.map = L.map('map-suncalc', { zoomControl: true }).setView([this.pos.lat, this.pos.lng], 15);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
     }).addTo(this.map);
 
@@ -272,8 +273,8 @@ const ShadeMapModule = {
     if (this.map) return;
     const c = window.AppState.city;
     this.map = L.map('map-shademap').setView([c.lat, c.lng], 16);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
     }).addTo(this.map);
 
@@ -326,8 +327,7 @@ const ShadeMapModule = {
         const ctx = tile.getContext('2d');
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        const z = Math.min(coords.z, 15);
-        img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${coords.x}/${coords.y}.png`;
+        img.src = `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${coords.z}/${coords.x}/${coords.y}.png`;
         img.onload = () => {
           const tmp = document.createElement('canvas');
           tmp.width = size.x;
@@ -364,7 +364,7 @@ const ShadeMapModule = {
         return tile;
       }
     });
-    return new Hillshade({ opacity: 0.75 });
+    return new Hillshade({ opacity: 0.75, maxNativeZoom: 15, maxZoom: 19 });
   },
 
   setCity(city) {
@@ -483,9 +483,9 @@ const OsmModule = {
 
     this.baseLayers = {
       osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19 }),
-      voyager: L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '&copy; CARTO', maxZoom: 19 }),
-      positron: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; CARTO', maxZoom: 19 }),
-      dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; CARTO', maxZoom: 19 }),
+      esriStreet: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', maxZoom: 19 }),
+      esriGray: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', maxZoom: 16 }),
+      esriSat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', maxZoom: 19 }),
       topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenTopoMap', maxZoom: 17 })
     };
 
@@ -612,6 +612,7 @@ const VentuskyModule = {
       });
     });
 
+    this.updateFrame();
     this.fetchLiveWeather(window.AppState.city);
   },
 
